@@ -202,33 +202,39 @@
       }
 
       .instructor-line {
-        display: inline-flex;
+        display: flex;
         align-items: center;
-        gap: 0.55rem;
+        gap: 0.85rem;
         margin-top: 1.55rem;
+      }
+
+      .instructor-avatar {
+        width: 3.5rem;
+        height: 3.5rem;
+        flex: 0 0 auto;
+        border: 3px solid #fff;
+        border-radius: 50%;
+        object-fit: cover;
+        object-position: center 28%;
+        box-shadow: 0 0 0 1px #dce5f4, 0 5px 14px rgba(31, 51, 91, 0.12);
+      }
+
+      .instructor-details span,
+      .instructor-details strong {
+        display: block;
+      }
+
+      .instructor-role {
         color: #718098;
-        font-size: 0.9rem;
+        font-size: 0.78rem;
       }
 
-      .instructor-line input {
-        width: 150px;
-        padding: 0.35rem 0.2rem;
-        border: 0;
-        border-bottom: 1px dashed #9baac0;
-        border-radius: 0;
-        outline: 0;
-        background: transparent;
-        color: var(--ink);
-        font-weight: 700;
-      }
-
-      .instructor-line input::placeholder {
+      .instructor-name {
+        margin-top: 0.15rem;
         color: #394b6a;
-        opacity: 1;
-      }
-
-      .instructor-line input:focus-visible {
-        border-bottom: 2px solid var(--accent);
+        font-size: 0.98rem;
+        font-weight: 750;
+        letter-spacing: -0.02em;
       }
 
       .hero-art {
@@ -1324,10 +1330,13 @@
                 ideas into focus and make room for practice. Load your lesson
                 workbook to follow along with the topics you are teaching.
               </p>
-              <label class="instructor-line" for="instructor-name">
-                <span>Course guide</span>
-                <input id="instructor-name" type="text" placeholder="Instructor name" autocomplete="name">
-              </label>
+              <div class="instructor-line">
+                <img class="instructor-avatar" src="assets/goutam-gope.jpg" alt="Profile photo of Goutam Gope" width="64" height="64">
+                <div class="instructor-details">
+                  <span class="instructor-role">Course guide</span>
+                  <strong class="instructor-name">Goutam Gope</strong>
+                </div>
+              </div>
             </div>
             <aside class="hero-art" aria-label="A visual representation of learning, analyzing, and building">
               <div class="art-topline"><span>THE LEARNING LOOP</span><span>01 — 03</span></div>
