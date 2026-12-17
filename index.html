@@ -134,17 +134,45 @@
       .page-section {
         min-height: calc(100vh - 76px);
         padding: 3.2rem 1.5rem 5rem;
-        animation: section-in 220ms ease both;
+        animation: section-in 360ms cubic-bezier(0.2, 0.7, 0.25, 1) both;
       }
 
       @keyframes section-in {
         from {
           opacity: 0;
-          transform: translateY(6px);
+          transform: translateY(12px);
         }
         to {
           opacity: 1;
           transform: translateY(0);
+        }
+      }
+
+      @keyframes art-float {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-6px);
+        }
+      }
+
+      @keyframes flow-dashes {
+        to {
+          stroke-dashoffset: -28;
+        }
+      }
+
+      @keyframes node-pulse {
+        0%,
+        100% {
+          opacity: 0.96;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 1;
+          transform: scale(1.045);
         }
       }
 
@@ -248,6 +276,7 @@
           radial-gradient(circle at 79% 21%, rgba(149, 179, 255, 0.34), transparent 9rem),
           linear-gradient(145deg, #fff 6%, #eef3ff 100%);
         box-shadow: var(--shadow);
+        animation: art-float 7s ease-in-out 650ms infinite;
       }
 
       .art-topline {
@@ -264,6 +293,24 @@
         width: 100%;
         max-width: 390px;
         margin: 1rem auto 0.1rem;
+      }
+
+      .flow-path {
+        animation: flow-dashes 3.5s linear infinite;
+      }
+
+      .algorithm-visual .node {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: node-pulse 4.5s ease-in-out infinite;
+      }
+
+      .algorithm-visual .node-two {
+        animation-delay: 450ms;
+      }
+
+      .algorithm-visual .node-three {
+        animation-delay: 900ms;
       }
 
       .art-caption {
@@ -305,6 +352,15 @@
         border-radius: 1.15rem;
         background: var(--paper);
         box-shadow: 0 8px 26px rgba(31, 51, 91, 0.045);
+        transition: box-shadow 180ms ease, transform 180ms ease;
+      }
+
+      .loader-card:hover,
+      .deploy-card:hover,
+      .simulator-card:hover,
+      .lesson-main:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow);
       }
 
       .loader-card {
@@ -495,6 +551,7 @@
         border-radius: 0.9rem;
         background: var(--accent-soft);
         color: var(--accent);
+        transition: background-color 160ms ease, transform 160ms ease;
       }
 
       .nav-card-icon svg {
@@ -526,6 +583,15 @@
       .nav-arrow {
         color: #8392ad;
         font-size: 1.35rem;
+        transition: transform 160ms ease;
+      }
+
+      .nav-card:hover .nav-card-icon {
+        transform: rotate(-4deg) scale(1.04);
+      }
+
+      .nav-card:hover .nav-arrow {
+        transform: translateX(4px);
       }
 
       .demonstrates {
@@ -1299,7 +1365,7 @@
         *::before,
         *::after {
           scroll-behavior: auto !important;
-          animation-duration: 0.01ms !important;
+          animation: none !important;
           transition-duration: 0.01ms !important;
         }
       }
@@ -1341,11 +1407,11 @@
             <aside class="hero-art" aria-label="A visual representation of learning, analyzing, and building">
               <div class="art-topline"><span>THE LEARNING LOOP</span><span>01 — 03</span></div>
               <svg class="algorithm-visual" viewBox="0 0 390 190" role="img" aria-label="Three connected stages">
-                <path d="M75 95h240" fill="none" stroke="#b9c9ee" stroke-width="3" stroke-dasharray="6 8"/>
+                <path class="flow-path" d="M75 95h240" fill="none" stroke="#b9c9ee" stroke-width="3" stroke-dasharray="6 8"/>
                 <path d="m295 85 12 10-12 10" fill="none" stroke="#91a9dc" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
-                <circle cx="75" cy="95" r="44" fill="#e2eaff"/>
-                <circle cx="195" cy="95" r="44" fill="#d5e1ff"/>
-                <circle cx="315" cy="95" r="44" fill="#315dc8"/>
+                <circle class="node node-one" cx="75" cy="95" r="44" fill="#e2eaff"/>
+                <circle class="node node-two" cx="195" cy="95" r="44" fill="#d5e1ff"/>
+                <circle class="node node-three" cx="315" cy="95" r="44" fill="#315dc8"/>
                 <path d="M57 99h36m-18-18v36m120-35 17 13-17 13m-8-13h34m105-14h20v28h-20z" fill="none" stroke="#315dc8" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/>
                 <path d="M305 92h20m-10-10v28" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="4"/>
                 <text x="75" y="158" fill="#5c6e91" font-size="12" font-weight="700" text-anchor="middle">THINK</text>
