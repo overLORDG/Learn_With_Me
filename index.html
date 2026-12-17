@@ -3,20 +3,30 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f5f7f2">
+    <meta name="theme-color" content="#f5f7fb">
     <meta
       name="description"
-      content="Learn With Me is a welcoming place to explore ideas, practice, and grow."
+      content="A teaching companion for Design and Analysis of Algorithms."
     >
-    <title>Learn With Me</title>
+    <title>Design and Analysis of Algorithms | Teaching Companion</title>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
     <style>
       :root {
-        color-scheme: light;
         font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-        color: #172b2a;
-        background: #f5f7f2;
+        color: #17243b;
+        background: #f5f7fb;
         font-synthesis: none;
         text-rendering: optimizeLegibility;
+        --ink: #17243b;
+        --muted: #64728a;
+        --accent: #315dc8;
+        --accent-dark: #234aa7;
+        --accent-soft: #eaf0ff;
+        --line: #e0e6f0;
+        --paper: #fff;
+        --green: #2f8a65;
+        --red: #d85d5d;
+        --shadow: 0 18px 50px rgba(31, 51, 91, 0.08);
       }
 
       * {
@@ -27,141 +37,1255 @@
         min-width: 320px;
         min-height: 100vh;
         margin: 0;
-        display: grid;
-        grid-template-rows: auto 1fr auto;
+        background:
+          radial-gradient(ellipse at 12% 0%, rgba(216, 228, 255, 0.48), transparent 34rem),
+          #f5f7fb;
       }
 
+      button,
+      input {
+        font: inherit;
+      }
+
+      button,
       a {
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      button {
         color: inherit;
       }
 
-      .site-header,
-      .site-footer {
-        width: min(100% - 3rem, 1120px);
-        margin-inline: auto;
+      [hidden] {
+        display: none !important;
       }
 
-      .site-header {
-        padding-block: 1.5rem;
+      .topbar {
+        position: sticky;
+        z-index: 20;
+        top: 0;
+        display: flex;
+        min-height: 76px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.5rem;
+        padding: 0 max(1.5rem, calc((100vw - 1200px) / 2));
+        border-bottom: 1px solid rgba(224, 230, 240, 0.9);
+        background: rgba(255, 255, 255, 0.93);
+        backdrop-filter: blur(16px);
       }
 
       .brand {
         display: inline-flex;
+        flex: 0 0 auto;
         align-items: center;
-        gap: 0.7rem;
-        color: #172b2a;
-        font-size: 1rem;
-        font-weight: 750;
-        letter-spacing: -0.02em;
+        gap: 0.75rem;
+        color: var(--ink);
+        font-size: 0.95rem;
+        font-weight: 780;
+        letter-spacing: -0.035em;
         text-decoration: none;
       }
 
       .brand-mark {
         display: grid;
-        width: 2rem;
+        width: 2.35rem;
         aspect-ratio: 1;
         place-items: center;
-        border-radius: 0.7rem;
-        background: #c9efdc;
-        color: #15583f;
-        font-size: 1.05rem;
+        border-radius: 0.8rem;
+        background: var(--accent);
+        color: #fff;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 1.35rem;
+        font-weight: 700;
+        box-shadow: 0 5px 12px rgba(49, 93, 200, 0.22);
       }
 
-      main {
-        display: grid;
+      .main-nav {
+        display: flex;
         align-items: center;
-        padding: 3rem 1.5rem 5rem;
+        gap: 0.35rem;
+      }
+
+      .nav-tab {
+        position: relative;
+        min-height: 44px;
+        padding: 0.65rem 1rem;
+        border: 0;
+        border-radius: 0.7rem;
+        background: transparent;
+        color: #65728a;
+        cursor: pointer;
+        font-size: 0.91rem;
+        font-weight: 650;
+        transition: background-color 160ms ease, color 160ms ease;
+      }
+
+      .nav-tab:hover {
+        background: #f2f5fc;
+        color: var(--ink);
+      }
+
+      .nav-tab[aria-selected="true"] {
+        background: var(--accent-soft);
+        color: var(--accent-dark);
+      }
+
+      .page-section {
+        min-height: calc(100vh - 76px);
+        padding: 3.2rem 1.5rem 5rem;
+        animation: section-in 220ms ease both;
+      }
+
+      @keyframes section-in {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .page-wrap {
+        width: min(100%, 1120px);
+        margin-inline: auto;
       }
 
       .hero {
-        width: min(100%, 850px);
-        margin-inline: auto;
-        text-align: center;
+        display: grid;
+        grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+        align-items: center;
+        gap: clamp(2rem, 6vw, 5rem);
+        padding: 2.2rem 0 3.4rem;
       }
 
-      .eyebrow {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.55rem;
-        margin: 0 0 1.5rem;
-        color: #386e57;
-        font-size: 0.78rem;
-        font-weight: 750;
-        letter-spacing: 0.13em;
+      .eyebrow,
+      .section-kicker {
+        margin: 0;
+        color: var(--accent);
+        font-size: 0.75rem;
+        font-weight: 800;
+        letter-spacing: 0.15em;
+        line-height: 1.4;
         text-transform: uppercase;
       }
 
-      .eyebrow::before {
-        width: 0.45rem;
-        aspect-ratio: 1;
-        border-radius: 50%;
-        background: #58a77d;
-        content: "";
+      h1,
+      h2,
+      h3,
+      p {
+        overflow-wrap: anywhere;
       }
 
       h1 {
-        max-width: 800px;
-        margin: 0 auto;
-        font-size: clamp(3rem, 9vw, 6.8rem);
-        font-weight: 760;
+        max-width: 720px;
+        margin: 1rem 0 1.15rem;
+        color: #14213a;
+        font-size: clamp(2.7rem, 6.7vw, 5.35rem);
+        font-weight: 780;
         letter-spacing: -0.075em;
-        line-height: 0.98;
+        line-height: 0.99;
       }
 
       h1 span {
-        color: #438d69;
+        color: var(--accent);
       }
 
-      .intro {
-        max-width: 570px;
-        margin: 1.75rem auto 0;
-        color: #536663;
-        font-size: clamp(1.05rem, 2.5vw, 1.22rem);
-        line-height: 1.75;
+      .hero-copy {
+        max-width: 660px;
+        margin: 0;
+        color: #5e6b82;
+        font-size: clamp(1.04rem, 2vw, 1.17rem);
+        line-height: 1.8;
       }
 
-      .actions {
+      .instructor-line {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        margin-top: 1.55rem;
+        color: #718098;
+        font-size: 0.9rem;
+      }
+
+      .instructor-line input {
+        width: 150px;
+        padding: 0.35rem 0.2rem;
+        border: 0;
+        border-bottom: 1px dashed #9baac0;
+        border-radius: 0;
+        outline: 0;
+        background: transparent;
+        color: var(--ink);
+        font-weight: 700;
+      }
+
+      .instructor-line input::placeholder {
+        color: #394b6a;
+        opacity: 1;
+      }
+
+      .instructor-line input:focus-visible {
+        border-bottom: 2px solid var(--accent);
+      }
+
+      .hero-art {
+        position: relative;
+        overflow: hidden;
+        min-height: 300px;
+        padding: 1.35rem;
+        border: 1px solid #dfe7fb;
+        border-radius: 1.45rem;
+        background:
+          radial-gradient(circle at 79% 21%, rgba(149, 179, 255, 0.34), transparent 9rem),
+          linear-gradient(145deg, #fff 6%, #eef3ff 100%);
+        box-shadow: var(--shadow);
+      }
+
+      .art-topline {
         display: flex;
-        flex-wrap: wrap;
+        justify-content: space-between;
+        color: #6b7890;
+        font-size: 0.65rem;
+        font-weight: 800;
+        letter-spacing: 0.13em;
+      }
+
+      .algorithm-visual {
+        display: block;
+        width: 100%;
+        max-width: 390px;
+        margin: 1rem auto 0.1rem;
+      }
+
+      .art-caption {
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+        margin-top: 0.3rem;
+      }
+
+      .art-caption-mark {
+        display: grid;
+        width: 2.5rem;
+        aspect-ratio: 1;
+        place-items: center;
+        border-radius: 0.75rem;
+        background: var(--accent);
+        color: #fff;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 1.1rem;
+      }
+
+      .art-caption strong,
+      .art-caption span {
+        display: block;
+      }
+
+      .art-caption strong {
+        font-size: 0.92rem;
+      }
+
+      .art-caption span {
+        margin-top: 0.18rem;
+        color: var(--muted);
+        font-size: 0.8rem;
+      }
+
+      .card {
+        border: 1px solid var(--line);
+        border-radius: 1.15rem;
+        background: var(--paper);
+        box-shadow: 0 8px 26px rgba(31, 51, 91, 0.045);
+      }
+
+      .loader-card {
+        display: grid;
+        grid-template-columns: minmax(0, 0.9fr) minmax(300px, 1.1fr);
+        align-items: center;
+        gap: 2rem;
+        padding: clamp(1.35rem, 4vw, 2.3rem);
+      }
+
+      .loader-card h2,
+      .section-heading h2 {
+        margin: 0.55rem 0 0;
+        font-size: clamp(1.6rem, 3vw, 2.15rem);
+        letter-spacing: -0.045em;
+      }
+
+      .loader-description {
+        max-width: 420px;
+        margin: 0.65rem 0 0;
+        color: var(--muted);
+        font-size: 0.95rem;
+        line-height: 1.65;
+      }
+
+      .file-picker {
+        display: flex;
+        min-height: 150px;
+        flex-direction: column;
+        align-items: center;
         justify-content: center;
-        gap: 0.8rem;
-        margin-top: 2rem;
+        padding: 1.2rem;
+        border: 1.5px dashed #bdc9df;
+        border-radius: 1rem;
+        background: #f9faff;
+        text-align: center;
+      }
+
+      .file-picker-icon {
+        display: grid;
+        width: 2.5rem;
+        aspect-ratio: 1;
+        place-items: center;
+        margin-bottom: 0.7rem;
+        border-radius: 0.8rem;
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+
+      .file-picker-icon svg {
+        width: 1.25rem;
+        height: 1.25rem;
+      }
+
+      .file-picker .button {
+        margin: 0;
+      }
+
+      .file-helper {
+        margin: 0.6rem 0 0;
+        color: #8591a5;
+        font-size: 0.76rem;
+      }
+
+      .visually-hidden {
+        position: absolute;
+        overflow: hidden;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        border: 0;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        clip-path: inset(50%);
       }
 
       .button {
         display: inline-flex;
-        min-height: 3.1rem;
+        min-height: 46px;
         align-items: center;
         justify-content: center;
-        padding: 0.8rem 1.2rem;
+        gap: 0.55rem;
+        padding: 0.75rem 1.1rem;
         border: 1px solid transparent;
-        border-radius: 0.85rem;
-        background: #205e49;
+        border-radius: 0.78rem;
+        background: var(--accent);
         color: #fff;
-        font-size: 0.95rem;
-        font-weight: 700;
+        cursor: pointer;
+        font-size: 0.9rem;
+        font-weight: 730;
         text-decoration: none;
-        transition: background-color 150ms ease, transform 150ms ease;
+        transition: background-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
       }
 
       .button:hover {
-        transform: translateY(-2px);
-        background: #174b39;
+        transform: translateY(-1px);
+        background: var(--accent-dark);
+        box-shadow: 0 7px 15px rgba(49, 93, 200, 0.18);
       }
 
-      .button:focus-visible,
-      .brand:focus-visible {
-        outline: 3px solid #438d69;
-        outline-offset: 4px;
+      .button:disabled {
+        transform: none;
+        background: #9aa8c2;
+        box-shadow: none;
+        cursor: not-allowed;
+      }
+
+      .button-secondary {
+        border-color: var(--line);
+        background: #fff;
+        color: var(--ink);
+      }
+
+      .button-secondary:hover {
+        border-color: #c8d4ed;
+        background: #f7f9ff;
+        color: var(--accent-dark);
+      }
+
+      .status-message {
+        min-height: 1.35rem;
+        margin: 0.75rem 0 0;
+        color: var(--muted);
+        font-size: 0.82rem;
+        line-height: 1.5;
+      }
+
+      .status-message.is-error {
+        color: #ae3838;
+      }
+
+      .status-message.is-success {
+        color: #287452;
+      }
+
+      .loaded-summary {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        margin-top: 0.45rem;
+        padding: 0.38rem 0.62rem;
+        border-radius: 999px;
+        background: #e8f5ee;
+        color: #286b4c;
+        font-size: 0.76rem;
+        font-weight: 700;
+      }
+
+      .loaded-summary svg {
+        width: 0.9rem;
+        height: 0.9rem;
+      }
+
+      .home-links {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+        margin-top: 1.15rem;
+      }
+
+      .nav-card {
+        display: flex;
+        min-height: 128px;
+        align-items: center;
+        gap: 1.1rem;
+        padding: 1.4rem;
+        border: 1px solid var(--line);
+        border-radius: 1rem;
+        background: #fff;
+        color: var(--ink);
+        cursor: pointer;
+        text-align: left;
+        transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+      }
+
+      .nav-card:hover {
+        transform: translateY(-2px);
+        border-color: #c3d1f2;
+        box-shadow: var(--shadow);
+      }
+
+      .nav-card-icon {
+        display: grid;
+        width: 3rem;
+        flex: 0 0 auto;
+        aspect-ratio: 1;
+        place-items: center;
+        border-radius: 0.9rem;
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+
+      .nav-card-icon svg {
+        width: 1.45rem;
+        height: 1.45rem;
+      }
+
+      .nav-card-copy {
+        flex: 1;
+      }
+
+      .nav-card-copy strong,
+      .nav-card-copy span {
+        display: block;
+      }
+
+      .nav-card-copy strong {
+        font-size: 1.05rem;
+        letter-spacing: -0.02em;
+      }
+
+      .nav-card-copy span {
+        margin-top: 0.35rem;
+        color: var(--muted);
+        font-size: 0.84rem;
+        line-height: 1.5;
+      }
+
+      .nav-arrow {
+        color: #8392ad;
+        font-size: 1.35rem;
+      }
+
+      .demonstrates {
+        display: grid;
+        grid-template-columns: 0.82fr 1.18fr;
+        gap: 2rem;
+        margin-top: 3.4rem;
+        padding: clamp(1.5rem, 4vw, 2.4rem);
+        border: 1px solid #dbe5fb;
+        border-radius: 1.2rem;
+        background: linear-gradient(130deg, #edf2ff, #f8faff 72%);
+      }
+
+      .demonstrates h2 {
+        margin: 0.6rem 0 0;
+        font-size: clamp(1.5rem, 3vw, 2rem);
+        letter-spacing: -0.05em;
+        line-height: 1.12;
+      }
+
+      .demonstrates ul {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.85rem 1.2rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .demonstrates li {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.6rem;
+        color: #45536b;
+        font-size: 0.88rem;
+        line-height: 1.55;
+      }
+
+      .check-mark {
+        display: grid;
+        width: 1.2rem;
+        height: 1.2rem;
+        flex: 0 0 auto;
+        place-items: center;
+        margin-top: 0.08rem;
+        border-radius: 50%;
+        background: #dce7ff;
+        color: var(--accent);
+        font-size: 0.72rem;
+        font-weight: 900;
+      }
+
+      .deploy-card {
+        margin-top: 3.4rem;
+        padding: clamp(1.5rem, 4vw, 2.4rem);
+      }
+
+      .deploy-heading {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1.5rem;
+      }
+
+      .deploy-heading h2 {
+        margin: 0.55rem 0 0;
+        font-size: clamp(1.6rem, 3vw, 2.05rem);
+        letter-spacing: -0.045em;
+      }
+
+      .deploy-heading p:last-child {
+        max-width: 480px;
+        margin: 0.65rem 0 0;
+        color: var(--muted);
+        font-size: 0.92rem;
+        line-height: 1.6;
+      }
+
+      .deploy-icon {
+        display: grid;
+        width: 3rem;
+        flex: 0 0 auto;
+        aspect-ratio: 1;
+        place-items: center;
+        border-radius: 0.9rem;
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+
+      .deploy-icon svg {
+        width: 1.4rem;
+        height: 1.4rem;
+      }
+
+      .deploy-fields {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1rem;
+        margin-top: 1.7rem;
+      }
+
+      .field label {
+        display: block;
+        margin-bottom: 0.45rem;
+        color: #43516a;
+        font-size: 0.82rem;
+        font-weight: 730;
+      }
+
+      .field input {
+        width: 100%;
+        min-height: 45px;
+        padding: 0.7rem 0.8rem;
+        border: 1px solid #d6deeb;
+        border-radius: 0.7rem;
+        outline: none;
+        background: #fff;
+        color: var(--ink);
+        font-size: 0.88rem;
+        transition: border-color 140ms ease, box-shadow 140ms ease;
+      }
+
+      .field input::placeholder {
+        color: #a1aabc;
+      }
+
+      .field input:focus {
+        border-color: #7695e2;
+        box-shadow: 0 0 0 3px rgba(49, 93, 200, 0.12);
+      }
+
+      .deploy-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.9rem;
+        margin-top: 1.2rem;
+      }
+
+      .deploy-actions .status-message {
+        margin: 0;
+      }
+
+      .section-heading {
+        max-width: 740px;
+        margin-bottom: 2rem;
+      }
+
+      .section-heading h1 {
+        margin: 0.65rem 0 0.75rem;
+        font-size: clamp(2.5rem, 5vw, 4rem);
+        line-height: 1.02;
+      }
+
+      .section-heading > p:last-child {
+        max-width: 650px;
+        margin: 0;
+        color: var(--muted);
+        font-size: 1rem;
+        line-height: 1.7;
+      }
+
+      .lecture-empty {
+        display: grid;
+        min-height: 360px;
+        place-items: center;
+        padding: 2rem;
+        border: 1px dashed #cbd5e6;
+        border-radius: 1.15rem;
+        background: rgba(255, 255, 255, 0.75);
+        text-align: center;
+      }
+
+      .lecture-empty-inner {
+        max-width: 470px;
+      }
+
+      .empty-icon {
+        display: grid;
+        width: 3.6rem;
+        aspect-ratio: 1;
+        place-items: center;
+        margin: 0 auto 1rem;
+        border-radius: 1rem;
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+
+      .empty-icon svg {
+        width: 1.7rem;
+        height: 1.7rem;
+      }
+
+      .lecture-empty h2 {
+        margin: 0;
+        font-size: 1.45rem;
+        letter-spacing: -0.035em;
+      }
+
+      .lecture-empty p {
+        margin: 0.6rem 0 1.15rem;
+        color: var(--muted);
+        line-height: 1.65;
+      }
+
+      .lecture-shell {
+        display: grid;
+        grid-template-columns: 260px minmax(0, 1fr);
+        gap: 1.15rem;
+        align-items: start;
+      }
+
+      .topic-sidebar {
+        position: sticky;
+        top: 94px;
+        max-height: calc(100vh - 115px);
+        overflow: auto;
+        padding: 1rem;
+      }
+
+      .sidebar-label {
+        margin: 0 0 0.8rem;
+        padding: 0 0.4rem;
+        color: #8692a7;
+        font-size: 0.69rem;
+        font-weight: 800;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+      }
+
+      .topic-list {
+        display: grid;
+        gap: 0.35rem;
+      }
+
+      .topic-button {
+        display: flex;
+        width: 100%;
+        align-items: flex-start;
+        gap: 0.7rem;
+        padding: 0.75rem 0.65rem;
+        border: 0;
+        border-radius: 0.68rem;
+        background: transparent;
+        color: #59677e;
+        cursor: pointer;
+        text-align: left;
+        transition: background-color 140ms ease, color 140ms ease;
+      }
+
+      .topic-button:hover {
+        background: #f4f6fb;
+        color: var(--ink);
+      }
+
+      .topic-button[aria-current="true"] {
+        background: var(--accent-soft);
+        color: var(--accent-dark);
+      }
+
+      .topic-number {
+        padding-top: 0.12rem;
+        color: #8996ad;
+        font-size: 0.7rem;
+        font-weight: 800;
+      }
+
+      .topic-button[aria-current="true"] .topic-number {
+        color: var(--accent);
+      }
+
+      .topic-button-label {
+        font-size: 0.83rem;
+        font-weight: 670;
+        line-height: 1.4;
+      }
+
+      .lesson-main {
+        min-width: 0;
+        padding: clamp(1.3rem, 3vw, 2rem);
+      }
+
+      .lesson-title-row {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1rem;
+        padding-bottom: 1.35rem;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .lesson-title-row h2 {
+        margin: 0.4rem 0 0;
+        font-size: clamp(1.65rem, 3.4vw, 2.4rem);
+        letter-spacing: -0.055em;
+      }
+
+      .topic-counter {
+        flex: 0 0 auto;
+        padding: 0.45rem 0.65rem;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        color: #6b7890;
+        font-size: 0.78rem;
+        font-weight: 700;
+      }
+
+      .lesson-columns {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(260px, 0.88fr);
+        gap: 1.25rem;
+        padding-top: 1.4rem;
+      }
+
+      .notes-panel {
+        padding: 0.3rem 0.2rem;
+      }
+
+      .notes-panel h3,
+      .activity-card h3 {
+        margin: 0;
+        font-size: 1.12rem;
+        letter-spacing: -0.025em;
+      }
+
+      .teaching-notes {
+        display: grid;
+        gap: 0.9rem;
+        margin: 1rem 0 0;
+        padding-left: 1.3rem;
+        color: #44516a;
+        font-size: 1rem;
+        line-height: 1.7;
+      }
+
+      .teaching-notes li::marker {
+        color: var(--accent);
+      }
+
+      .notes-placeholder {
+        margin: 1rem 0 0;
+        color: #7a879a;
+        font-size: 0.92rem;
+        line-height: 1.6;
+      }
+
+      .activity-card {
+        padding: 1.3rem;
+        border: 1px solid #dbe5fb;
+        border-radius: 1rem;
+        background: linear-gradient(145deg, #f1f5ff, #fafbff 75%);
+      }
+
+      .activity-label {
+        display: inline-block;
+        margin-bottom: 0.7rem;
+        color: var(--accent);
+        font-size: 0.68rem;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .activity-text {
+        min-height: 5rem;
+        margin: 0.7rem 0 1.2rem;
+        color: #43516a;
+        font-size: 0.94rem;
+        line-height: 1.7;
+        white-space: pre-wrap;
+      }
+
+      .activity-card .button {
+        width: 100%;
+      }
+
+      .copy-feedback {
+        min-height: 1.2rem;
+        margin: 0.55rem 0 0;
+        color: #287452;
+        font-size: 0.77rem;
+        text-align: center;
+      }
+
+      .simulator-intro {
+        max-width: 720px;
+      }
+
+      .simulator-card {
+        padding: clamp(1.3rem, 4vw, 2.25rem);
+      }
+
+      .dose-control {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+
+      .dose-control label {
+        font-size: 1.05rem;
+        font-weight: 760;
+      }
+
+      .dose-readout {
+        min-width: 4.2rem;
+        padding: 0.48rem 0.65rem;
+        border-radius: 0.65rem;
+        background: var(--accent-soft);
+        color: var(--accent-dark);
+        font-size: 0.93rem;
+        font-weight: 800;
+        text-align: center;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .dose-slider {
+        width: 100%;
+        height: 1.7rem;
+        margin: 0.9rem 0 1.35rem;
+        accent-color: var(--accent);
+        cursor: pointer;
+      }
+
+      .dose-slider:focus-visible {
+        outline: 3px solid rgba(49, 93, 200, 0.25);
+        outline-offset: 3px;
+      }
+
+      .gauge {
+        position: relative;
+        display: flex;
+        height: 2rem;
+        overflow: visible;
+        border-radius: 999px;
+        background: #e5e9f0;
+      }
+
+      .gauge-zone {
+        height: 100%;
+      }
+
+      .gauge-zone:first-child {
+        width: 20%;
+        border-radius: 999px 0 0 999px;
+        background: #aeb8c7;
+      }
+
+      .gauge-zone:nth-child(2) {
+        width: 50%;
+        background: #6fbd91;
+      }
+
+      .gauge-zone:nth-child(3) {
+        width: 30%;
+        border-radius: 0 999px 999px 0;
+        background: #e78383;
+      }
+
+      .gauge-marker {
+        position: absolute;
+        top: 50%;
+        left: 0;
+        width: 1rem;
+        height: 2.6rem;
+        border: 3px solid #fff;
+        border-radius: 999px;
+        background: #17243b;
+        box-shadow: 0 2px 8px rgba(20, 33, 58, 0.28);
+        transform: translate(-50%, -50%);
+        transition: left 120ms ease-out;
+      }
+
+      .gauge-labels {
+        display: grid;
+        grid-template-columns: 20fr 50fr 30fr;
+        gap: 0;
+        margin-top: 0.7rem;
+      }
+
+      .gauge-label {
+        display: flex;
+        flex-direction: column;
+        gap: 0.2rem;
+        color: #58667c;
+        font-size: 0.78rem;
+        font-weight: 720;
+      }
+
+      .gauge-label small {
+        color: #8b97a9;
+        font-size: 0.7rem;
+        font-weight: 600;
+      }
+
+      .gauge-label:nth-child(2) {
+        align-items: center;
+        text-align: center;
+      }
+
+      .gauge-label:nth-child(3) {
+        align-items: flex-end;
+        text-align: right;
+      }
+
+      .dose-status {
+        margin: 1.25rem 0 0;
+        padding: 1rem 1.1rem;
+        border: 1px solid #dfe5ef;
+        border-radius: 0.85rem;
+        background: #f7f9fc;
+        color: #49566b;
+        font-size: 0.98rem;
+        font-weight: 680;
+        line-height: 1.55;
+      }
+
+      .dose-status[data-zone="therapeutic"] {
+        border-color: #d4eadb;
+        background: #eff8f2;
+        color: #276843;
+      }
+
+      .dose-status[data-zone="toxicity"] {
+        border-color: #f0d7d7;
+        background: #fff3f3;
+        color: #9d4040;
+      }
+
+      .meter-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.2rem;
+        margin-top: 1.45rem;
+      }
+
+      .meter-card {
+        padding: 1.1rem 1.2rem;
+        border: 1px solid var(--line);
+        border-radius: 0.9rem;
+        background: #fff;
+      }
+
+      .meter-heading {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 0.75rem;
+        font-size: 0.88rem;
+        font-weight: 720;
+      }
+
+      .meter-value {
+        color: #79869a;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .meter-track {
+        height: 0.72rem;
+        overflow: hidden;
+        border-radius: 999px;
+        background: #edf0f5;
+      }
+
+      .meter-fill {
+        width: 0;
+        height: 100%;
+        border-radius: inherit;
+        transition: width 420ms cubic-bezier(0.2, 0.7, 0.25, 1);
+      }
+
+      .meter-fill.effect {
+        background: linear-gradient(90deg, #80b4f1, #315dc8);
+      }
+
+      .meter-fill.risk {
+        background: linear-gradient(90deg, #f4be83, #d95f5f);
+      }
+
+      .simulator-note {
+        margin: 1.25rem 0 0;
+        color: #7b879a;
+        font-size: 0.82rem;
+        line-height: 1.6;
       }
 
       .site-footer {
         display: flex;
-        justify-content: center;
-        padding-block: 1.5rem;
-        border-top: 1px solid #dfe7df;
-        color: #65756f;
-        font-size: 0.85rem;
+        justify-content: space-between;
+        gap: 1rem;
+        width: min(100% - 3rem, 1120px);
+        margin: 0 auto;
+        padding: 1.5rem 0;
+        border-top: 1px solid var(--line);
+        color: #8490a2;
+        font-size: 0.78rem;
+      }
+
+      .site-footer strong {
+        color: #64728a;
+        font-weight: 700;
+      }
+
+      :focus-visible {
+        outline: 3px solid rgba(49, 93, 200, 0.45);
+        outline-offset: 3px;
+      }
+
+      @media (max-width: 850px) {
+        .hero {
+          grid-template-columns: minmax(0, 1.1fr) minmax(240px, 0.9fr);
+          gap: 2rem;
+        }
+
+        .hero-art {
+          min-height: 270px;
+        }
+
+        .loader-card {
+          grid-template-columns: 1fr;
+          gap: 1.35rem;
+        }
+
+        .lecture-shell {
+          grid-template-columns: 1fr;
+        }
+
+        .topic-sidebar {
+          position: static;
+          max-height: none;
+          overflow-x: auto;
+          padding: 0.8rem;
+        }
+
+        .sidebar-label {
+          margin-bottom: 0.45rem;
+        }
+
+        .topic-list {
+          display: flex;
+          width: max-content;
+          min-width: 100%;
+        }
+
+        .topic-button {
+          width: auto;
+          max-width: 220px;
+          flex: 0 0 auto;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .topbar {
+          display: block;
+          padding: 0.8rem 1rem 0;
+        }
+
+        .brand {
+          min-height: 2.6rem;
+        }
+
+        .main-nav {
+          overflow-x: auto;
+          gap: 0.2rem;
+          margin: 0.45rem -0.2rem 0;
+          padding-bottom: 0.55rem;
+        }
+
+        .nav-tab {
+          min-height: 39px;
+          flex: 0 0 auto;
+          padding: 0.55rem 0.75rem;
+          font-size: 0.83rem;
+        }
+
+        .page-section {
+          min-height: calc(100vh - 112px);
+          padding: 2rem 1rem 3.5rem;
+        }
+
+        .hero {
+          grid-template-columns: 1fr;
+          gap: 1.8rem;
+          padding: 1rem 0 2.2rem;
+        }
+
+        h1 {
+          font-size: clamp(2.7rem, 13vw, 4.3rem);
+        }
+
+        .hero-art {
+          min-height: 255px;
+        }
+
+        .home-links {
+          grid-template-columns: 1fr;
+        }
+
+        .nav-card {
+          min-height: 108px;
+          padding: 1.1rem;
+        }
+
+        .demonstrates {
+          grid-template-columns: 1fr;
+          gap: 1.25rem;
+          margin-top: 2.5rem;
+        }
+
+        .demonstrates ul {
+          grid-template-columns: 1fr;
+          gap: 0.75rem;
+        }
+
+        .deploy-card {
+          margin-top: 2.5rem;
+        }
+
+        .deploy-heading {
+          gap: 0.8rem;
+        }
+
+        .deploy-icon {
+          width: 2.55rem;
+        }
+
+        .deploy-fields {
+          grid-template-columns: 1fr;
+          gap: 0.9rem;
+        }
+
+        .deploy-actions {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .deploy-actions .status-message {
+          min-height: 1rem;
+        }
+
+        .lesson-columns {
+          grid-template-columns: 1fr;
+        }
+
+        .lesson-title-row {
+          align-items: flex-start;
+        }
+
+        .meter-grid {
+          grid-template-columns: 1fr;
+          gap: 0.75rem;
+        }
+
+        .gauge-label {
+          font-size: 0.69rem;
+        }
+
+        .gauge-label small {
+          font-size: 0.64rem;
+        }
+
+        .site-footer {
+          width: calc(100% - 2rem);
+          flex-direction: column;
+          gap: 0.35rem;
+          padding: 1.2rem 0;
+        }
       }
 
       @media (prefers-reduced-motion: reduce) {
@@ -169,37 +1293,627 @@
         *::before,
         *::after {
           scroll-behavior: auto !important;
+          animation-duration: 0.01ms !important;
           transition-duration: 0.01ms !important;
         }
       }
     </style>
   </head>
   <body>
-    <header class="site-header">
-      <a class="brand" href="#home" aria-label="Learn With Me home">
-        <span class="brand-mark" aria-hidden="true">L</span>
-        Learn With Me
+    <header class="topbar">
+      <a class="brand" href="#home" data-tab-target="home" aria-label="Go to Home">
+        <span class="brand-mark" aria-hidden="true">A</span>
+        <span>Learning, by design</span>
       </a>
+      <nav class="main-nav" role="tablist" aria-label="Main navigation">
+        <button class="nav-tab" id="tab-home" type="button" role="tab" aria-selected="true" aria-controls="home" data-tab-target="home">Home</button>
+        <button class="nav-tab" id="tab-lecture" type="button" role="tab" aria-selected="false" aria-controls="lecture-companion" data-tab-target="lecture-companion" tabindex="-1">Lecture Companion</button>
+        <button class="nav-tab" id="tab-simulator" type="button" role="tab" aria-selected="false" aria-controls="simulator" data-tab-target="simulator" tabindex="-1">Interactive Simulator</button>
+      </nav>
     </header>
 
-    <main id="home">
-      <section class="hero" aria-labelledby="page-title">
-        <p class="eyebrow">A space for curious minds</p>
-        <h1 id="page-title">Learn at your pace.<br><span>Grow as you go.</span></h1>
-        <p class="intro">
-          Every new skill starts with a little curiosity. Find an idea, take the
-          first step, and keep learning one day at a time.
-        </p>
-        <div class="actions">
-          <a class="button" href="https://github.com/overLORDG/Learn_With_Me">
-            Explore the project
-          </a>
+    <main>
+      <section class="page-section" id="home" role="tabpanel" aria-labelledby="tab-home">
+        <div class="page-wrap">
+          <div class="hero">
+            <div>
+              <p class="eyebrow">A companion for curious minds</p>
+              <h1>Design and Analysis of <span>Algorithms</span></h1>
+              <p class="hero-copy">
+                Welcome to your course companion: a calm space to bring lecture
+                ideas into focus and make room for practice. Load your lesson
+                workbook to follow along with the topics you are teaching.
+              </p>
+              <label class="instructor-line" for="instructor-name">
+                <span>Course guide</span>
+                <input id="instructor-name" type="text" placeholder="Instructor name" autocomplete="name">
+              </label>
+            </div>
+            <aside class="hero-art" aria-label="A visual representation of learning, analyzing, and building">
+              <div class="art-topline"><span>THE LEARNING LOOP</span><span>01 — 03</span></div>
+              <svg class="algorithm-visual" viewBox="0 0 390 190" role="img" aria-label="Three connected stages">
+                <path d="M75 95h240" fill="none" stroke="#b9c9ee" stroke-width="3" stroke-dasharray="6 8"/>
+                <path d="m295 85 12 10-12 10" fill="none" stroke="#91a9dc" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+                <circle cx="75" cy="95" r="44" fill="#e2eaff"/>
+                <circle cx="195" cy="95" r="44" fill="#d5e1ff"/>
+                <circle cx="315" cy="95" r="44" fill="#315dc8"/>
+                <path d="M57 99h36m-18-18v36m120-35 17 13-17 13m-8-13h34m105-14h20v28h-20z" fill="none" stroke="#315dc8" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/>
+                <path d="M305 92h20m-10-10v28" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="4"/>
+                <text x="75" y="158" fill="#5c6e91" font-size="12" font-weight="700" text-anchor="middle">THINK</text>
+                <text x="195" y="158" fill="#5c6e91" font-size="12" font-weight="700" text-anchor="middle">ANALYZE</text>
+                <text x="315" y="158" fill="#315dc8" font-size="12" font-weight="700" text-anchor="middle">BUILD</text>
+              </svg>
+              <div class="art-caption">
+                <span class="art-caption-mark" aria-hidden="true">∑</span>
+                <div>
+                  <strong>Ideas become understanding</strong>
+                  <span>One concept, one step at a time</span>
+                </div>
+              </div>
+            </aside>
+          </div>
+
+          <section class="card loader-card" aria-labelledby="content-loader-title">
+            <div>
+              <p class="section-kicker">01 / Lesson content</p>
+              <h2 id="content-loader-title">Bring your lessons in</h2>
+              <p class="loader-description">
+                Choose the Excel workbook you maintain for class. Topics and
+                teaching notes are read in this browser and are never sent to a server.
+              </p>
+              <div id="loaded-summary" class="loaded-summary" hidden>
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="m4 10 4 4 8-8" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+                </svg>
+                <span id="loaded-summary-text"></span>
+              </div>
+            </div>
+            <div>
+              <div class="file-picker">
+                <span class="file-picker-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14.5v4A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/>
+                  </svg>
+                </span>
+                <input id="lesson-file" class="visually-hidden" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+                <button class="button" id="choose-file-button" type="button">Load Content File</button>
+                <p class="file-helper">Excel workbook · .xlsx</p>
+              </div>
+              <p class="status-message" id="file-status" role="status" aria-live="polite">Click 'Load Content File' and select your Lesson_Content.xlsx to begin</p>
+            </div>
+          </section>
+
+          <div class="home-links" aria-label="Explore the companion">
+            <button class="nav-card" type="button" data-tab-target="lecture-companion">
+              <span class="nav-card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5v-16ZM4 17.5A2.5 2.5 0 0 1 6.5 15H20M8 7h8M8 10h6" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"/>
+                </svg>
+              </span>
+              <span class="nav-card-copy">
+                <strong>Go to Lecture Companion</strong>
+                <span>Open your notes and classroom activities</span>
+              </span>
+              <span class="nav-arrow" aria-hidden="true">→</span>
+            </button>
+            <button class="nav-card" type="button" data-tab-target="simulator">
+              <span class="nav-card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M4 19V5m0 14h16M8 15l3-4 3 2 5-7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/>
+                  <circle cx="19" cy="6" r="1.5" fill="currentColor"/>
+                </svg>
+              </span>
+              <span class="nav-card-copy">
+                <strong>Try the Interactive Simulator</strong>
+                <span>Explore a simple dose-response model</span>
+              </span>
+              <span class="nav-arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
+
+          <section class="demonstrates" aria-labelledby="demonstrates-title">
+            <div>
+              <p class="section-kicker">Built for teaching</p>
+              <h2 id="demonstrates-title">What This Site Demonstrates</h2>
+            </div>
+            <ul>
+              <li><span class="check-mark" aria-hidden="true">✓</span><span>Keep lesson content in one spreadsheet, separate from the page itself.</span></li>
+              <li><span class="check-mark" aria-hidden="true">✓</span><span>Run everything in your browser with no server or database.</span></li>
+              <li><span class="check-mark" aria-hidden="true">✓</span><span>Explore a slider-driven simulation built from a simple formula.</span></li>
+              <li><span class="check-mark" aria-hidden="true">✓</span><span>Copy a ready-to-use AI practice prompt for each lesson topic.</span></li>
+              <li><span class="check-mark" aria-hidden="true">✓</span><span>Share the companion as a live web page through GitHub Pages.</span></li>
+            </ul>
+          </section>
+
+          <section class="card deploy-card" aria-labelledby="deploy-title">
+            <div class="deploy-heading">
+              <div>
+                <p class="section-kicker">Share your work</p>
+                <h2 id="deploy-title">Deploy This Page</h2>
+                <p>Fill in the repository details to copy a step-by-step prompt for publishing this page with GitHub Pages.</p>
+              </div>
+              <span class="deploy-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14.5v4A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/>
+                </svg>
+              </span>
+            </div>
+            <div class="deploy-fields">
+              <div class="field">
+                <label for="github-username">Your GitHub Username</label>
+                <input id="github-username" type="text" placeholder="e.g. instructor-name" autocomplete="username">
+              </div>
+              <div class="field">
+                <label for="repository-name">Your Repository Name</label>
+                <input id="repository-name" type="text" placeholder="e.g. algorithm-companion">
+              </div>
+              <div class="field">
+                <label for="project-folder">Your Project Folder Path</label>
+                <input id="project-folder" type="text" placeholder="e.g. C:\Courses\Algorithm Companion">
+              </div>
+            </div>
+            <div class="deploy-actions">
+              <button class="button" id="copy-deploy-prompt" type="button">Copy Deployment Prompt</button>
+              <p class="status-message" id="deploy-copy-status" role="status" aria-live="polite"></p>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="page-section" id="lecture-companion" role="tabpanel" aria-labelledby="tab-lecture" hidden>
+        <div class="page-wrap">
+          <div class="section-heading">
+            <p class="eyebrow">Your classroom, in focus</p>
+            <h1>Lecture <span>Companion</span></h1>
+            <p>Move through your teaching notes and activities one topic at a time. Your lesson content comes directly from the workbook you load on Home.</p>
+          </div>
+          <div class="lecture-empty card" id="lecture-empty">
+            <div class="lecture-empty-inner">
+              <span class="empty-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5v-16ZM4 17.5A2.5 2.5 0 0 1 6.5 15H20M8 7h8M8 10h6" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"/>
+                </svg>
+              </span>
+              <h2>Load your lesson workbook first</h2>
+              <p>Choose your .xlsx file on the Home tab. The topics in the Lecture Companion will appear as soon as the workbook is ready.</p>
+              <button class="button" type="button" data-tab-target="home">Go to Home</button>
+            </div>
+          </div>
+          <div class="lecture-shell" id="lecture-shell" hidden>
+            <aside class="topic-sidebar card" aria-label="Lesson topics">
+              <p class="sidebar-label">Lesson topics</p>
+              <div class="topic-list" id="topic-list"></div>
+            </aside>
+            <article class="lesson-main card" id="lesson-panel" aria-live="polite"></article>
+          </div>
+        </div>
+      </section>
+
+      <section class="page-section" id="simulator" role="tabpanel" aria-labelledby="tab-simulator" hidden>
+        <div class="page-wrap">
+          <div class="section-heading simulator-intro">
+            <p class="eyebrow">Explore a simple model</p>
+            <h1>Dose-Response <span>Explorer</span></h1>
+            <p>This simulation illustrates why dosage matters and introduces the idea of a therapeutic window. Drag the slider to choose a dose and see how the modeled effect and risk change.</p>
+          </div>
+          <div class="simulator-card card">
+            <div class="dose-control">
+              <label for="dose-slider">Dose Amount</label>
+              <output class="dose-readout" id="dose-readout" for="dose-slider">50</output>
+            </div>
+            <input class="dose-slider" id="dose-slider" type="range" min="0" max="100" step="1" value="50" aria-label="Dose Amount">
+
+            <div class="gauge" id="dose-gauge" role="img" aria-label="Dose response zones: No Effect from 0 to 20, Therapeutic Window from 20 to 70, Risk of Toxicity from 70 to 100">
+              <span class="gauge-zone" aria-hidden="true"></span>
+              <span class="gauge-zone" aria-hidden="true"></span>
+              <span class="gauge-zone" aria-hidden="true"></span>
+              <span class="gauge-marker" id="gauge-marker" aria-hidden="true"></span>
+            </div>
+            <div class="gauge-labels" aria-hidden="true">
+              <span class="gauge-label">No Effect<small>0–20</small></span>
+              <span class="gauge-label">Therapeutic Window<small>20–70</small></span>
+              <span class="gauge-label">Risk of Toxicity<small>70–100</small></span>
+            </div>
+
+            <p class="dose-status" id="dose-status" data-zone="therapeutic" role="status" aria-live="polite">Good — this dose falls within the typical therapeutic window.</p>
+
+            <div class="meter-grid">
+              <div class="meter-card">
+                <div class="meter-heading"><span>Effect Level</span><span class="meter-value" id="effect-value">59%</span></div>
+                <div class="meter-track" id="effect-meter" role="progressbar" aria-label="Effect Level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="59">
+                  <div class="meter-fill effect" id="effect-bar"></div>
+                </div>
+              </div>
+              <div class="meter-card">
+                <div class="meter-heading"><span>Risk Level</span><span class="meter-value" id="risk-value">2%</span></div>
+                <div class="meter-track" id="risk-meter" role="progressbar" aria-label="Risk Level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="2">
+                  <div class="meter-fill risk" id="risk-bar"></div>
+                </div>
+              </div>
+            </div>
+            <p class="simulator-note">This is a simplified teaching simulation to illustrate a concept, not real pharmacological data.</p>
+          </div>
         </div>
       </section>
     </main>
 
     <footer class="site-footer">
-      <span>Made for curious minds.</span>
+      <span><strong>Design and Analysis of Algorithms</strong> · Teaching Companion</span>
+      <span>Made for thoughtful learning</span>
     </footer>
+
+    <script>
+      (() => {
+        "use strict";
+
+        const tabButtons = [...document.querySelectorAll("[role='tab'][data-tab-target]")];
+        const pageSections = [...document.querySelectorAll(".page-section")];
+        const fileInput = document.getElementById("lesson-file");
+        const fileStatus = document.getElementById("file-status");
+        const loadedSummary = document.getElementById("loaded-summary");
+        const loadedSummaryText = document.getElementById("loaded-summary-text");
+        const topicList = document.getElementById("topic-list");
+        const lectureEmpty = document.getElementById("lecture-empty");
+        const lectureShell = document.getElementById("lecture-shell");
+        const lessonPanel = document.getElementById("lesson-panel");
+        const doseSlider = document.getElementById("dose-slider");
+
+        const requiredColumns = [
+          "Topic Title",
+          "Teaching Notes (one point per line)",
+          "Student Activity",
+          "AI Prompt Seed (one short sentence)"
+        ];
+
+        let lessonTopics = [];
+        let selectedTopicIndex = 0;
+
+        function activateTab(targetId, shouldScroll = true) {
+          const targetSection = document.getElementById(targetId);
+          if (!targetSection) return;
+
+          for (const section of pageSections) {
+            section.hidden = section.id !== targetId;
+          }
+          for (const button of tabButtons) {
+            const isSelected = button.dataset.tabTarget === targetId;
+            button.setAttribute("aria-selected", String(isSelected));
+            button.tabIndex = isSelected ? 0 : -1;
+          }
+          if (shouldScroll) window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        document.addEventListener("click", (event) => {
+          const target = event.target.closest("[data-tab-target]");
+          if (target) activateTab(target.dataset.tabTarget);
+        });
+
+        const tabList = document.querySelector(".main-nav");
+        tabList.addEventListener("keydown", (event) => {
+          const currentIndex = tabButtons.indexOf(document.activeElement);
+          if (currentIndex < 0) return;
+
+          let nextIndex = currentIndex;
+          if (event.key === "ArrowRight") nextIndex = (currentIndex + 1) % tabButtons.length;
+          else if (event.key === "ArrowLeft") nextIndex = (currentIndex - 1 + tabButtons.length) % tabButtons.length;
+          else if (event.key === "Home") nextIndex = 0;
+          else if (event.key === "End") nextIndex = tabButtons.length - 1;
+          else return;
+
+          event.preventDefault();
+          tabButtons[nextIndex].focus();
+          activateTab(tabButtons[nextIndex].dataset.tabTarget, false);
+        });
+
+        function updateFileStatus(message, kind = "") {
+          fileStatus.textContent = message;
+          fileStatus.classList.toggle("is-error", kind === "error");
+          fileStatus.classList.toggle("is-success", kind === "success");
+        }
+
+        function cellText(value) {
+          return value === null || value === undefined ? "" : String(value).trim();
+        }
+
+        function renderTopicList() {
+          topicList.replaceChildren();
+          lessonTopics.forEach((topic, index) => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "topic-button";
+            button.setAttribute("aria-current", String(index === selectedTopicIndex));
+
+            const number = document.createElement("span");
+            number.className = "topic-number";
+            number.textContent = String(index + 1).padStart(2, "0");
+
+            const label = document.createElement("span");
+            label.className = "topic-button-label";
+            label.textContent = topic.title;
+
+            button.append(number, label);
+            button.addEventListener("click", () => {
+              selectedTopicIndex = index;
+              renderTopicList();
+              renderLessonTopic();
+            });
+            topicList.append(button);
+          });
+        }
+
+        function renderLessonTopic() {
+          const topic = lessonTopics[selectedTopicIndex];
+          if (!topic) return;
+
+          lessonPanel.replaceChildren();
+
+          const titleRow = document.createElement("header");
+          titleRow.className = "lesson-title-row";
+          const titleGroup = document.createElement("div");
+          const kicker = document.createElement("p");
+          kicker.className = "section-kicker";
+          kicker.textContent = "Lecture notes";
+          const title = document.createElement("h2");
+          title.textContent = topic.title;
+          titleGroup.append(kicker, title);
+
+          const counter = document.createElement("span");
+          counter.className = "topic-counter";
+          counter.textContent = `${String(selectedTopicIndex + 1).padStart(2, "0")} / ${String(lessonTopics.length).padStart(2, "0")}`;
+          titleRow.append(titleGroup, counter);
+
+          const columns = document.createElement("div");
+          columns.className = "lesson-columns";
+
+          const notesPanel = document.createElement("section");
+          notesPanel.className = "notes-panel";
+          const notesHeading = document.createElement("h3");
+          notesHeading.textContent = "Teaching Notes";
+          notesPanel.append(notesHeading);
+
+          if (topic.teachingNotes.length) {
+            const notesList = document.createElement("ul");
+            notesList.className = "teaching-notes";
+            topic.teachingNotes.forEach((note) => {
+              const item = document.createElement("li");
+              item.textContent = note;
+              notesList.append(item);
+            });
+            notesPanel.append(notesList);
+          } else {
+            const placeholder = document.createElement("p");
+            placeholder.className = "notes-placeholder";
+            placeholder.textContent = "No teaching notes are listed for this topic yet.";
+            notesPanel.append(placeholder);
+          }
+
+          const activityCard = document.createElement("section");
+          activityCard.className = "activity-card";
+          const activityLabel = document.createElement("span");
+          activityLabel.className = "activity-label";
+          activityLabel.textContent = "For your students";
+          const activityHeading = document.createElement("h3");
+          activityHeading.textContent = "Student Activity";
+          const activityText = document.createElement("p");
+          activityText.className = "activity-text";
+          activityText.textContent = topic.studentActivity || "No student activity is listed for this topic yet.";
+
+          const copyButton = document.createElement("button");
+          copyButton.className = "button";
+          copyButton.type = "button";
+          copyButton.textContent = "Copy Student Prompt";
+          copyButton.disabled = !topic.promptSeed;
+          const copyFeedback = document.createElement("p");
+          copyFeedback.className = "copy-feedback";
+          copyFeedback.setAttribute("role", "status");
+          copyFeedback.setAttribute("aria-live", "polite");
+          if (!topic.promptSeed) {
+            copyFeedback.textContent = "Add an AI Prompt Seed in the workbook to enable this prompt.";
+          }
+          copyButton.addEventListener("click", () => {
+            const prompt = `I'm learning about ${topic.promptSeed}. Please explain it in simple terms with one real-life example, then give me 3 practice questions to test my understanding, one at a time, and tell me if my answers are right.`;
+            copyTextWithFeedback(prompt, copyButton, copyFeedback, "Copy Student Prompt");
+          });
+
+          activityCard.append(activityLabel, activityHeading, activityText, copyButton, copyFeedback);
+          columns.append(notesPanel, activityCard);
+          lessonPanel.append(titleRow, columns);
+        }
+
+        function renderLectureCompanion() {
+          const hasTopics = lessonTopics.length > 0;
+          lectureEmpty.hidden = hasTopics;
+          lectureShell.hidden = !hasTopics;
+          if (hasTopics) {
+            renderTopicList();
+            renderLessonTopic();
+          }
+        }
+
+        function parseLessonWorkbook(file) {
+          if (!window.XLSX) {
+            throw new Error("The Excel reader could not load. Check your internet connection, then refresh this page and try again.");
+          }
+          if (!file.name.toLowerCase().endsWith(".xlsx")) {
+            throw new Error("Please choose an Excel .xlsx workbook.");
+          }
+
+          return file.arrayBuffer().then((buffer) => {
+            const workbook = window.XLSX.read(buffer, { type: "array" });
+            const sheet = workbook.Sheets["Lesson Content"];
+            if (!sheet) {
+              throw new Error('This workbook does not contain a sheet named "Lesson Content". Check the sheet tab name and try again.');
+            }
+
+            const rows = window.XLSX.utils.sheet_to_json(sheet, {
+              header: 1,
+              raw: false,
+              defval: "",
+              blankrows: true
+            });
+            if (!rows.length) {
+              throw new Error('The "Lesson Content" sheet is empty. Add the column headers in row 1 and try again.');
+            }
+
+            const headers = rows[0].map((value) => cellText(value).toLowerCase());
+            const columnIndexes = new Map();
+            requiredColumns.forEach((column) => {
+              columnIndexes.set(column, headers.indexOf(column.toLowerCase()));
+            });
+            const missingColumns = requiredColumns.filter((column) => columnIndexes.get(column) === -1);
+            if (missingColumns.length) {
+              throw new Error(`The "Lesson Content" sheet is missing these row 1 headers: ${missingColumns.join(", ")}. Please add them exactly as shown in the workbook instructions.`);
+            }
+
+            const rawValue = (row, column) => cellText(row[columnIndexes.get(column)]);
+            const parsedTopics = [];
+            const skippedRows = [];
+            rows.slice(1).forEach((row, offset) => {
+              const title = rawValue(row, "Topic Title");
+              const notesValue = rawValue(row, "Teaching Notes (one point per line)");
+              const studentActivity = rawValue(row, "Student Activity");
+              const promptSeed = rawValue(row, "AI Prompt Seed (one short sentence)");
+              if (![title, notesValue, studentActivity, promptSeed].some((value) => value.length > 0)) return;
+              if (!title) {
+                skippedRows.push(offset + 2);
+                return;
+              }
+
+              parsedTopics.push({
+                title,
+                teachingNotes: notesValue.split(/\r\n|\n|\r/).map((note) => note.trim()).filter(Boolean),
+                studentActivity,
+                promptSeed
+              });
+            });
+
+            if (!parsedTopics.length) {
+              throw new Error('I found the "Lesson Content" sheet and its headers, but no topic rows with a Topic Title. Add at least one topic below row 1 and try again.');
+            }
+            return { topics: parsedTopics, skippedRows };
+          });
+        }
+
+        document.getElementById("choose-file-button").addEventListener("click", () => fileInput.click());
+        fileInput.addEventListener("change", async () => {
+          const file = fileInput.files && fileInput.files[0];
+          if (!file) return;
+
+          updateFileStatus(`Reading ${file.name}…`);
+          try {
+            const result = await parseLessonWorkbook(file);
+            lessonTopics = result.topics;
+            selectedTopicIndex = 0;
+            loadedSummary.hidden = false;
+            loadedSummaryText.textContent = `${lessonTopics.length} ${lessonTopics.length === 1 ? "topic" : "topics"} loaded`;
+            renderLectureCompanion();
+
+            const skippedMessage = result.skippedRows.length
+              ? ` Rows without a Topic Title were skipped: ${result.skippedRows.join(", ")}.`
+              : "";
+            updateFileStatus(`${lessonTopics.length} ${lessonTopics.length === 1 ? "topic is" : "topics are"} ready from ${file.name}.${skippedMessage}`, "success");
+          } catch (error) {
+            console.error("Could not load the lesson workbook:", error);
+            updateFileStatus(error instanceof Error ? error.message : "Something went wrong while reading the workbook. Please check the file and try again.", "error");
+          } finally {
+            fileInput.value = "";
+          }
+        });
+
+        async function copyText(text) {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+            return;
+          }
+
+          const temporaryInput = document.createElement("textarea");
+          temporaryInput.value = text;
+          temporaryInput.setAttribute("readonly", "");
+          temporaryInput.style.position = "fixed";
+          temporaryInput.style.opacity = "0";
+          document.body.append(temporaryInput);
+          temporaryInput.select();
+          const copied = document.execCommand("copy");
+          temporaryInput.remove();
+          if (!copied) throw new Error("Clipboard access is unavailable in this browser.");
+        }
+
+        const copyTimers = new WeakMap();
+        async function copyTextWithFeedback(text, button, status, originalLabel) {
+          try {
+            await copyText(text);
+            button.textContent = "Copied!";
+            status.textContent = "Copied to your clipboard.";
+            status.classList.remove("is-error");
+            status.classList.add("is-success");
+            window.clearTimeout(copyTimers.get(button));
+            copyTimers.set(button, window.setTimeout(() => {
+              button.textContent = originalLabel;
+            }, 1800));
+          } catch (error) {
+            console.error("Could not copy text:", error);
+            status.textContent = "Couldn't access the clipboard. Check your browser permissions and try again.";
+            status.classList.remove("is-success");
+            status.classList.add("is-error");
+          }
+        }
+
+        document.getElementById("copy-deploy-prompt").addEventListener("click", (event) => {
+          const username = document.getElementById("github-username").value.trim();
+          const repository = document.getElementById("repository-name").value.trim();
+          const folder = document.getElementById("project-folder").value.trim();
+          const status = document.getElementById("deploy-copy-status");
+          const button = event.currentTarget;
+          if (!username || !repository || !folder) {
+            status.textContent = "Fill in all three details before copying the deployment prompt.";
+            status.classList.remove("is-success");
+            status.classList.add("is-error");
+            return;
+          }
+
+          const prompt = `Open a terminal in the folder ${folder}. Run these steps in order, confirming success after each one and showing me the full error message if any step fails: 1) git init (skip if already a git repository) 2) git add . 3) git commit -m "Initial commit" 4) git branch -M main 5) git remote add origin https://github.com/${username}/${repository}.git (skip if origin already exists) 6) git push -u origin main. Then tell me to go to the repository's Settings > Pages on GitHub, set Source to 'Deploy from a branch', Branch to 'main' with folder '/ (root)', and save.`;
+          copyTextWithFeedback(prompt, button, status, "Copy Deployment Prompt");
+        });
+
+        function updateDoseSimulation() {
+          const dose = Number(doseSlider.value);
+          document.getElementById("dose-readout").value = String(dose);
+          document.getElementById("dose-readout").textContent = String(dose);
+          document.getElementById("gauge-marker").style.left = `${dose}%`;
+
+          const status = document.getElementById("dose-status");
+          if (dose < 20) {
+            status.textContent = "Too low — this dose likely won't produce a therapeutic effect.";
+            status.dataset.zone = "low";
+          } else if (dose < 70) {
+            status.textContent = "Good — this dose falls within the typical therapeutic window.";
+            status.dataset.zone = "therapeutic";
+          } else {
+            status.textContent = "Too high — this dose risks side effects or toxicity.";
+            status.dataset.zone = "toxicity";
+          }
+
+          const effect = dose < 20
+            ? dose * 0.35
+            : dose < 70
+              ? 7 + ((dose - 20) / 50) * 86
+              : 93;
+          const risk = dose < 70
+            ? dose * 0.04
+            : 2.8 + ((dose - 70) / 30) * 97.2;
+          const effectRounded = Math.round(effect);
+          const riskRounded = Math.round(risk);
+          document.getElementById("effect-bar").style.width = `${effect}%`;
+          document.getElementById("risk-bar").style.width = `${risk}%`;
+          document.getElementById("effect-value").textContent = `${effectRounded}%`;
+          document.getElementById("risk-value").textContent = `${riskRounded}%`;
+          document.getElementById("effect-meter").setAttribute("aria-valuenow", String(effectRounded));
+          document.getElementById("risk-meter").setAttribute("aria-valuenow", String(riskRounded));
+        }
+
+        doseSlider.addEventListener("input", updateDoseSimulation);
+        updateDoseSimulation();
+      })();
+    </script>
   </body>
 </html>
