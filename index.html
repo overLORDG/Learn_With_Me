@@ -313,6 +313,10 @@
         animation-delay: 900ms;
       }
 
+      .traveler-dot {
+        filter: drop-shadow(0 1px 3px rgba(35, 74, 167, 0.35));
+      }
+
       .art-caption {
         display: flex;
         align-items: center;
@@ -1368,6 +1372,10 @@
           animation: none !important;
           transition-duration: 0.01ms !important;
         }
+
+        .traveler-dot {
+          visibility: hidden;
+        }
       }
     </style>
   </head>
@@ -1412,6 +1420,9 @@
                 <circle class="node node-one" cx="75" cy="95" r="44" fill="#e2eaff"/>
                 <circle class="node node-two" cx="195" cy="95" r="44" fill="#d5e1ff"/>
                 <circle class="node node-three" cx="315" cy="95" r="44" fill="#315dc8"/>
+                <circle class="traveler-dot" r="5" fill="#fff" stroke="#315dc8" stroke-width="2" aria-hidden="true">
+                  <animateMotion dur="8s" repeatCount="indefinite" path="M75 95 H315"/>
+                </circle>
                 <path d="M57 99h36m-18-18v36m120-35 17 13-17 13m-8-13h34m105-14h20v28h-20z" fill="none" stroke="#315dc8" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/>
                 <path d="M305 92h20m-10-10v28" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="4"/>
                 <text x="75" y="158" fill="#5c6e91" font-size="12" font-weight="700" text-anchor="middle">THINK</text>
